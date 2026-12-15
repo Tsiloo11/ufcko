@@ -1,0 +1,6 @@
+*.tar
+*-results.txt
+__pycache__/
+.DS_Store
+fight_sim
+fight_sim.exe
