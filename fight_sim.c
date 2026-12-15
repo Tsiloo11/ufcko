@@ -2,14 +2,25 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <assert.h>
 #include <math.h>
+
+#define CHECK(cond) do { \
+    if (!(cond)) { \
+        fprintf(stderr, "Test failed at line %d: %s\n", __LINE__, #cond); \
+        exit(1); \
+    } \
+} while (0)
 
 static int parse_number(const char *text, double *out) {
     if (!text || *text == '\0' || isspace((unsigned char)*text)) {
         return 0;
     }
-    if (text[0] == '0' && (text[1] == 'x' || text[1] == 'X')) {
+
+    const char *p = text;
+    if (*p == '+' || *p == '-') {
+        p++;
+    }
+    if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
         return 0;
     }
 
@@ -40,34 +51,40 @@ const char* get_fight_verdict(double ko_prob) {
 
 void run_unit_tests(void) {
     double t1 = calculate_ko_probability(95.0, 50.0, 1);
-    assert(fabs(t1 - 96.1) < 0.2);
-    assert(strcmp(get_fight_verdict(t1), "HIGH KO/TKO FINISH") == 0);
+    CHECK(fabs(t1 - 96.1) < 0.2);
+    CHECK(strcmp(get_fight_verdict(t1), "HIGH KO/TKO FINISH") == 0);
 
     double t2 = calculate_ko_probability(75.0, 75.0, 1);
-    assert(fabs(t2 - 50.0) < 0.1);
-    assert(strcmp(get_fight_verdict(t2), "TKO LIKELY") == 0);
+    CHECK(fabs(t2 - 50.0) < 0.1);
+    CHECK(strcmp(get_fight_verdict(t2), "TKO LIKELY") == 0);
 
-    double t3 = calculate_ko_probability(100.0, 10.0, 1);
-    assert(fabs(t3 - 99.0) < 0.01);
-    assert(strcmp(get_fight_verdict(t3), "HIGH KO/TKO FINISH") == 0);
+    double t3 = calculate_ko_probability(68.0, 75.0, 1);
+    CHECK(fabs(t3 - 37.8) < 0.1);
+    CHECK(strcmp(get_fight_verdict(t3), "DECISION / GRAPPLE HEAVY") == 0);
 
-    double t4 = calculate_ko_probability(10.0, 100.0, 1);
-    assert(fabs(t4 - 1.0) < 0.01);
-    assert(strcmp(get_fight_verdict(t4), "UPSET / CHIN HOLDS") == 0);
+    double t4 = calculate_ko_probability(100.0, 10.0, 1);
+    CHECK(fabs(t4 - 99.0) < 0.01);
+    CHECK(strcmp(get_fight_verdict(t4), "HIGH KO/TKO FINISH") == 0);
+
+    double t5 = calculate_ko_probability(10.0, 100.0, 1);
+    CHECK(fabs(t5 - 1.0) < 0.01);
+    CHECK(strcmp(get_fight_verdict(t5), "UPSET / CHIN HOLDS") == 0);
 
     double r1 = calculate_ko_probability(90.0, 70.0, 1);
     double r5 = calculate_ko_probability(90.0, 70.0, 5);
-    assert(r5 < r1);
+    CHECK(r5 < r1);
 
     double parsed = 0.0;
-    assert(parse_number("85.5", &parsed) == 1 && fabs(parsed - 85.5) < 0.001);
-    assert(parse_number("not_a_number", &parsed) == 0);
-    assert(parse_number("NaN", &parsed) == 0);
-    assert(parse_number("inf", &parsed) == 0);
-    assert(parse_number(" 85.5", &parsed) == 0);
-    assert(parse_number("0x10", &parsed) == 0);
+    CHECK(parse_number("85.5", &parsed) == 1 && fabs(parsed - 85.5) < 0.001);
+    CHECK(parse_number("not_a_number", &parsed) == 0);
+    CHECK(parse_number("NaN", &parsed) == 0);
+    CHECK(parse_number("inf", &parsed) == 0);
+    CHECK(parse_number(" 85.5", &parsed) == 0);
+    CHECK(parse_number("0x10", &parsed) == 0);
+    CHECK(parse_number("+0x10", &parsed) == 0);
+    CHECK(parse_number("-0x10", &parsed) == 0);
 
-    printf("All 6 C unit tests passed successfully!\n");
+    printf("All 7 C unit tests passed successfully!\n");
 }
 
 int main(int argc, char *argv[]) {
