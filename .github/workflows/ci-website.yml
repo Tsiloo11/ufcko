@@ -1,0 +1,25 @@
+name: CI Website
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-website:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t fight-sim:1.0 .
+
+      - name: Start web server and run test-web.sh
+        run: |
+          python3 server.py &
+          SERVER_PID=$!
+          sleep 2
+          sh test-web.sh http://localhost:8000
+          kill $SERVER_PID

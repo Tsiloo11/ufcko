@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: error
+
+      - name: Build Docker image
+        run: docker build -t fight-sim:1.0 .
+
+      - name: Run container and C unit tests
+        run: sh test.sh fight-sim:1.0
+
+      - name: Start Minikube
+        uses: medyagh/setup-minikube@latest
+
+      - name: Load image into Minikube
+        run: minikube image load fight-sim:1.0
+
+      - name: Test Kubernetes Job (valid)
+        run: |
+          kubectl apply -f Job.yaml
+          kubectl wait --for=condition=complete job/fight-sim-job --timeout=120s
+          kubectl logs job/fight-sim-job
+
+      - name: Test Kubernetes Job-bad (expected failure)
+        run: |
+          kubectl apply -f Job-bad.yaml
+          kubectl wait --for=condition=failed job/fight-sim-bad-job --timeout=120s
+          kubectl logs job/fight-sim-bad-job
+
+      - name: Test Kubernetes CronJob
+        run: |
+          kubectl apply -f CronJob.yaml
+          kubectl create job fight-sim-manual --from=cronjob/fight-sim-cron
+          kubectl wait --for=condition=complete job/fight-sim-manual --timeout=120s
+          kubectl logs job/fight-sim-manual
