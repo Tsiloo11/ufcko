@@ -56,3 +56,9 @@ Given a striker's **Power** (`1–100`), an opponent's **Chin** (`1–100`), and
 Build the multi-stage image:
 ```bash
 docker build -t fight-sim:1.0 .
+
+---
+
+## AI Assistance Disclosure
+
+AI tools were used in an advisory capacity for non-core support tasks, including troubleshooting Windows/WSL and Docker Desktop environment issues, refining CSS styling for the HTML interface, brainstorming edge-case inputs for the test scripts, and structuring/formatting this documentation. All architecture decisions, local builds, Kubernetes verifications, and final code reviews were performed and tested independently.
