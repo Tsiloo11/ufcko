@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fight-sim-bad-job
+  labels:
+    app: fight-sim
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: fight-sim-app
+          image: fight-sim:1.0
+          imagePullPolicy: IfNotPresent
+          args: ["abc", "70", "3"]

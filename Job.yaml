@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fight-sim-job
+  labels:
+    app: fight-sim
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: fight-sim-app
+          image: fight-sim:1.0
+          imagePullPolicy: IfNotPresent
+          args: ["95", "50", "1"]
+          resources:
+            limits:
+              memory: "64Mi"
+              cpu: "250m"
+            requests:
+              memory: "16Mi"
+              cpu: "50m"
