@@ -24,6 +24,7 @@ check "even matchup" "/calculate?power=75&chin=75&round=1" "KO Chance: 50.0% (TK
 check "invalid text rejected" "/calculate?power=abc&chin=70&round=3" '"ok": false'
 check "out of range round rejected" "/calculate?power=80&chin=70&round=6" '"ok": false'
 check "metrics endpoint works" "/metrics" "fight_sim_calculations_total"
+check "health endpoint works" "/health" '"status": "ok"'
 
 if [ "$FAILED" -eq 0 ]; then
   echo "All website tests passed!"
