@@ -48,6 +48,28 @@
       margin-bottom: 24px;
       line-height: 1.4;
     }
+    .presets {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-btn {
+      flex: 1;
+      margin-top: 0;
+      padding: 8px 6px;
+      background: #1f2433;
+      border: 1px solid #2e3446;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: #2a3044;
+      border-color: #ef4444;
+      color: #fff;
+    }
     .field {
       margin-bottom: 18px;
     }
@@ -133,6 +155,12 @@
     <h1>Knockout Probability Simulator</h1>
     <p class="subtitle">Runs the compiled C exponential decay &amp; logistic model inside Docker.</p>
 
+    <div class="presets">
+      <button type="button" class="preset-btn" onclick="applyPreset(95, 50, 1)">Heavyweight KO</button>
+      <button type="button" class="preset-btn" onclick="applyPreset(75, 75, 1)">Even Title Fight</button>
+      <button type="button" class="preset-btn" onclick="applyPreset(70, 82, 5)">Rd 5 Grinder</button>
+    </div>
+
     <div class="field">
       <label>Fighter Power Rating <span>1 – 100</span></label>
       <input type="text" id="power" value="95">
@@ -154,6 +182,13 @@
   </div>
 
   <script>
+    function applyPreset(power, chin, round) {
+      document.getElementById("power").value = power;
+      document.getElementById("chin").value = chin;
+      document.getElementById("round").value = round;
+      calculate();
+    }
+
     function calculate() {
       var power = document.getElementById("power").value;
       var chin = document.getElementById("chin").value;
